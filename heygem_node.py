@@ -88,6 +88,7 @@ class HeyGemRun:
 
     def run(self, video, audio, mode, fps, stop_heygem=False):
         os.makedirs(os.path.join(TEMP_DIR, "temp"), exist_ok=True)
+        os.makedirs(os.path.join(TEMP_DIR, "result"), exist_ok=True)
         start_heygem_service(TEMP_DIR)
 
         audio_path = cache_audio_tensor(
