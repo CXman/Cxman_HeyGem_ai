@@ -242,18 +242,16 @@ def process_tensor_by_duration(image_tensor, duration, mode='normal', fps=24):
     return image_tensor[frame_indices_to_write]
 
 def save_tensor_as_video(image_tensor, output_path, fps=24):
-    if image_tensor.is_cuda:
-        tensor_np = image_tensor.cpu().numpy()
-    else:
-        tensor_np = image_tensor.numpy()
-
-    tensor_np = np.clip(np.round(tensor_np * 255), 0, 255).astype(np.uint8)
+    def to_uint8(frame):
+        if frame.is_cuda:
+            frame = frame.cpu()
+        return np.clip(np.round(frame.numpy() * 255), 0, 255).astype(np.uint8)
 
     try:
         writer_params = {'codec': 'ffv1'}
         with imageio.get_writer(output_path, fps=fps, **writer_params) as writer:
-            for frame in tensor_np:
-                writer.append_data(frame)
+            for frame in image_tensor:
+                writer.append_data(to_uint8(frame))
         print(f"Successfully saved video to {output_path} using FFV1 (lossless).")
 
     except Exception as e:
@@ -262,8 +260,8 @@ def save_tensor_as_video(image_tensor, output_path, fps=24):
             ffmpeg_params = ['-crf', '0', '-pix_fmt', 'yuv444p']
             
             with imageio.get_writer(output_path, fps=fps, codec='libx264', ffmpeg_params=ffmpeg_params) as writer:
-                for frame in tensor_np:
-                    writer.append_data(frame)
+                for frame in image_tensor:
+                    writer.append_data(to_uint8(frame))
 
             print(f"Successfully saved video to {output_path} using libx264 (crf=0, lossless).")
 
@@ -271,8 +269,8 @@ def save_tensor_as_video(image_tensor, output_path, fps=24):
             print(f"Failed to use libx264 crf=0: {e_h264}. Falling back to default (potentially lossy).")
             try:
                 with imageio.get_writer(output_path, fps=fps) as writer:
-                    for frame in tensor_np:
-                        writer.append_data(frame)
+                    for frame in image_tensor:
+                        writer.append_data(to_uint8(frame))
                 print(f"Saved video to {output_path} using default imageio settings (potentially lossy).")
             except Exception as e_default:
                 print(f"Failed even with default settings: {e_default}")

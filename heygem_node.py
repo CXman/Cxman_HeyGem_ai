@@ -4,6 +4,8 @@ import uuid
 import torchaudio
 import tempfile
 from typing import Optional
+import numpy as np
+from scipy.io import wavfile
 import torch
 import requests
 import json
@@ -39,7 +41,13 @@ def cache_audio_tensor(
         ) as tmp_file:
             temp_filepath = tmp_file.name
         
-        torchaudio.save(temp_filepath, audio_tensor, sample_rate)
+        audio_np = audio_tensor.detach().cpu().numpy()
+        if audio_np.ndim == 1:
+            audio_np = audio_np.reshape(-1, 1)
+        else:
+            audio_np = audio_np.T
+        audio_int16 = (np.clip(audio_np, -1.0, 1.0) * 32767.0).astype(np.int16)
+        wavfile.write(temp_filepath, sample_rate, audio_int16)
 
         return temp_filepath
     except Exception as e:
@@ -79,6 +87,7 @@ class HeyGemRun:
     FUNCTION = "run"
 
     def run(self, video, audio, mode, fps, stop_heygem=False):
+        os.makedirs(os.path.join(TEMP_DIR, "temp"), exist_ok=True)
         start_heygem_service(TEMP_DIR)
 
         audio_path = cache_audio_tensor(
