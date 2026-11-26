@@ -1,0 +1,28 @@
+{
+ "status_str": "success",
+ "completed": true,
+ "messages": [
+  [
+   "execution_start",
+   {
+    "prompt_id": "59e382af-de0f-43b4-b2ef-8bb8ee6c845d",
+    "timestamp": 1795650436536
+   }
+  ],
+  [
+   "execution_cached",
+   {
+    "nodes": [],
+    "prompt_id": "59e382af-de0f-43b4-b2ef-8bb8ee6c845d",
+    "timestamp": 1795650436537
+   }
+  ],
+  [
+   "execution_success",
+   {
+    "prompt_id": "59e382af-de0f-43b4-b2ef-8bb8ee6c845d",
+    "timestamp": 1795650466236
+   }
+  ]
+ ]
+}
